@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ModalConfirmar from '../components/ModalConfirmar'
+import ModalGuiaMuro from '../components/ModalGuiaMuro'
 import PanelTemas from '../components/PanelTemas'
 import {
   mostrarMuro,
@@ -217,6 +218,14 @@ function Mural({ usuario, alExpirarSesion }) {
 
       {!cargando && !error && muro && (
         <>
+          {String(muro.id) === String(id) && (
+            <ModalGuiaMuro
+              key={`${usuario?.id}:${muro.id}`}
+              muro={muro}
+              usuarioId={usuario?.id}
+              esDueno={soyDueno}
+            />
+          )}
           {/* cabecera estilo "grupo de estudio": banda en durazno suave,
               metadatos con iconos, miembros y panel de invitación */}
           <section className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">

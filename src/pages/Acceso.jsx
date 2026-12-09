@@ -49,7 +49,7 @@ function Acceso({ alEntrar }) {
 
     try {
       const datos = await iniciarSesion({ email, password })
-      alEntrar(datos)
+      alEntrar(datos, false)
     } catch (error) {
       setFeedback(error.message)
     } finally {
@@ -73,7 +73,7 @@ function Acceso({ alEntrar }) {
         email,
         password,
       })
-      alEntrar(datos)
+      alEntrar(datos, true)
     } catch (error) {
       setFeedback(error.message)
     } finally {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import ModalConfirmar from '../components/ModalConfirmar'
+import ModalMiMural from '../components/ModalMiMural'
 import {
   crearMuro,
   mostrarMuro,
@@ -589,6 +590,7 @@ function MiMural({ usuario, alExpirarSesion }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <ModalMiMural usuario={usuario} />
       <header className="border-b border-neutral-200 pb-5">
         <p className="text-sm font-semibold tracking-wide text-cft-naranja uppercase">
           Espacios privados

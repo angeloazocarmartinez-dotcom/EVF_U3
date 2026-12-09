@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Acceso from './pages/Acceso'
 import MiMural from './pages/MiMural'
 import MisCompaneros from './pages/MisCompaneros'
 import Mural from './pages/Mural'
 import Publicaciones from './pages/Publicaciones'
 import { conectarStream, desconectarStream } from './services/stream'
+import ModalBienvenida from './components/ModalBienvenida'
 
 const logoCft = `${import.meta.env.BASE_URL}logo_cft.svg`
 
@@ -15,6 +16,19 @@ const linkNav = ({ isActive }) =>
       ? 'bg-cft-durazno/40 text-cft-naranja'
       : 'text-neutral-600 hover:bg-neutral-100 hover:text-cft-carbon'
   }`
+
+function BienvenidaGlobal({ visible, usuario, alCerrar }) {
+  const ubicacion = useLocation()
+
+  if (!visible || ubicacion.pathname !== '/') return null
+
+  return (
+    <ModalBienvenida
+      nombre={usuario?.name}
+      alCerrar={alCerrar}
+    />
+  )
+}
 
 // lee el usuario guardado; si el JSON está corrupto devuelve null
 function usuarioGuardado() {
@@ -27,6 +41,7 @@ function usuarioGuardado() {
 
 function App() {
   const [usuario, setUsuario] = useState(usuarioGuardado)
+  const [mostrarBienvenida, setMostrarBienvenida] = useState(false)
 
   // el canal de tiempo real vive mientras haya sesión: se abre al entrar
   // (o al recargar con sesión guardada) y se cierra al salir
@@ -36,10 +51,24 @@ function App() {
     return () => desconectarStream()
   }, [usuario])
 
-  function entrar(datos) {
+  function entrar(datos, cuentaNueva = false) {
     localStorage.setItem('token', datos.token)
     localStorage.setItem('user', JSON.stringify(datos.user))
     setUsuario(datos.user)
+
+    if (cuentaNueva) {
+      const claveBienvenida = `bienvenida-vista:${datos.user.id}`
+      if (!localStorage.getItem(claveBienvenida)) {
+        setMostrarBienvenida(true)
+      }
+    }
+  }
+
+  function cerrarBienvenida() {
+    if (usuario?.id) {
+      localStorage.setItem(`bienvenida-vista:${usuario.id}`, 'true')
+    }
+    setMostrarBienvenida(false)
   }
 
   function salir() {
@@ -55,6 +84,11 @@ function App() {
 
   return (
     <HashRouter>
+      <BienvenidaGlobal
+        visible={mostrarBienvenida}
+        usuario={usuario}
+        alCerrar={cerrarBienvenida}
+      />
       <div className="min-h-svh bg-neutral-50 text-cft-carbon">
         <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white/80 backdrop-blur-md">
           <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2 sm:h-16 sm:flex-nowrap sm:justify-between sm:gap-4 sm:py-0">
